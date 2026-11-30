@@ -1,0 +1,49 @@
+
+> impactodesk-mvp@1.0.0 test
+> node --test test/*.test.cjs
+
+TAP version 13
+# (node:951) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: Regras de impacto, prazo e roteamento
+ok 1 - Regras de impacto, prazo e roteamento
+  ---
+  duration_ms: 4.277216
+  type: 'test'
+  ...
+# Subtest: Validação rejeita campos vazios, categorias inválidas e IDs inválidos
+ok 2 - Validação rejeita campos vazios, categorias inválidas e IDs inválidos
+  ---
+  duration_ms: 1.534348
+  type: 'test'
+  ...
+# Subtest: SQLite persiste dados e histórico após fechar e reabrir
+ok 3 - SQLite persiste dados e histórico após fechar e reabrir
+  ---
+  duration_ms: 15.132527
+  type: 'test'
+  ...
+# Subtest: HTTP: página, arquivos, cadastro, validação, status, histórico e listagem
+ok 4 - HTTP: página, arquivos, cadastro, validação, status, histórico e listagem
+  ---
+  duration_ms: 128.441848
+  type: 'test'
+  ...
+# Subtest: Fluxo Node-RED: referências e execução simulada dos nós de cadastro
+ok 5 - Fluxo Node-RED: referências e execução simulada dos nós de cadastro
+  ---
+  duration_ms: 10.036789
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 328.378389
+v22.16.0
+
+Limitações: instalação do Node-RED bloqueada por DNS; teste de runtime real não executado. Chromium bloqueou navegação; teste visual/manual pendente.

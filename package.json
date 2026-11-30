@@ -1,0 +1,14 @@
+{
+  "name": "impactodesk-mvp",
+  "version": "1.0.0",
+  "private": true,
+  "description": "MVP low-code de chamados para uma organização social fictícia",
+  "engines": {"node": ">=22.13.0 <23"},
+  "scripts": {
+    "start": "node-red --userDir . --settings settings.js flows.json",
+    "demo": "node servidor-teste.cjs",
+    "test": "node --test test/*.test.cjs",
+    "test:node-red": "node --test test/runtime-nodered.cjs"
+  },
+  "dependencies": {"node-red": "~4.1.0"}
+}

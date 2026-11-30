@@ -1,0 +1,405 @@
+[
+  {
+    "id": "impactodesk",
+    "type": "tab",
+    "label": "ImpactoDesk | Workflow MVP",
+    "disabled": false,
+    "info": "Formulário → validação → classificação automática → SQLite → resposta. Dados fictícios."
+  },
+  {
+    "id": "c1",
+    "type": "comment",
+    "z": "impactodesk",
+    "name": "1. Interface e arquivos estáticos",
+    "x": 250,
+    "y": 40,
+    "wires": [],
+    "info": ""
+  },
+  {
+    "id": "webhtml",
+    "type": "http in",
+    "z": "impactodesk",
+    "name": "GET /",
+    "x": 140,
+    "y": 90,
+    "wires": [
+      [
+        "assethtml"
+      ]
+    ],
+    "url": "/",
+    "method": "get",
+    "upload": false,
+    "swaggerDoc": ""
+  },
+  {
+    "id": "assethtml",
+    "type": "function",
+    "z": "impactodesk",
+    "name": "Entregar html",
+    "x": 410,
+    "y": 90,
+    "wires": [
+      [
+        "response"
+      ]
+    ],
+    "func": "msg.payload=global.get('arquivos').html; msg.headers={'Content-Type':'text/html; charset=utf-8'}; return msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": []
+  },
+  {
+    "id": "webcss",
+    "type": "http in",
+    "z": "impactodesk",
+    "name": "GET /app.css",
+    "x": 140,
+    "y": 150,
+    "wires": [
+      [
+        "assetcss"
+      ]
+    ],
+    "url": "/app.css",
+    "method": "get",
+    "upload": false,
+    "swaggerDoc": ""
+  },
+  {
+    "id": "assetcss",
+    "type": "function",
+    "z": "impactodesk",
+    "name": "Entregar css",
+    "x": 410,
+    "y": 150,
+    "wires": [
+      [
+        "response"
+      ]
+    ],
+    "func": "msg.payload=global.get('arquivos').css; msg.headers={'Content-Type':'text/css; charset=utf-8'}; return msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": []
+  },
+  {
+    "id": "webjs",
+    "type": "http in",
+    "z": "impactodesk",
+    "name": "GET /app.js",
+    "x": 140,
+    "y": 210,
+    "wires": [
+      [
+        "assetjs"
+      ]
+    ],
+    "url": "/app.js",
+    "method": "get",
+    "upload": false,
+    "swaggerDoc": ""
+  },
+  {
+    "id": "assetjs",
+    "type": "function",
+    "z": "impactodesk",
+    "name": "Entregar js",
+    "x": 410,
+    "y": 210,
+    "wires": [
+      [
+        "response"
+      ]
+    ],
+    "func": "msg.payload=global.get('arquivos').js; msg.headers={'Content-Type':'application/javascript; charset=utf-8'}; return msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": []
+  },
+  {
+    "id": "c2",
+    "type": "comment",
+    "z": "impactodesk",
+    "name": "2. Cadastro e automação: validação, classificação, persistência",
+    "x": 250,
+    "y": 280,
+    "wires": [],
+    "info": ""
+  },
+  {
+    "id": "create",
+    "type": "http in",
+    "z": "impactodesk",
+    "name": "POST /api/chamados",
+    "x": 140,
+    "y": 340,
+    "wires": [
+      [
+        "validate"
+      ]
+    ],
+    "url": "/api/chamados",
+    "method": "post",
+    "upload": false,
+    "swaggerDoc": ""
+  },
+  {
+    "id": "validate",
+    "type": "function",
+    "z": "impactodesk",
+    "name": "Validar formulário",
+    "x": 390,
+    "y": 340,
+    "wires": [
+      [
+        "classify"
+      ],
+      [
+        "response"
+      ]
+    ],
+    "func": "try { msg.dados=global.get('regras').validarCadastro(msg.payload); return [msg,null]; } catch(e) { const r = global.get('regras').respostaErro(e); msg.statusCode=r.status; msg.payload=r.body; return [null,msg]; }",
+    "outputs": 2,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": []
+  },
+  {
+    "id": "classify",
+    "type": "function",
+    "z": "impactodesk",
+    "name": "Classificar prioridade, prazo e equipe",
+    "x": 700,
+    "y": 340,
+    "wires": [
+      [
+        "insert"
+      ]
+    ],
+    "func": "msg.dados=global.get('regras').classificar(msg.dados); return msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": []
+  },
+  {
+    "id": "insert",
+    "type": "function",
+    "z": "impactodesk",
+    "name": "Gravar chamado + histórico",
+    "x": 1010,
+    "y": 340,
+    "wires": [
+      [
+        "response"
+      ]
+    ],
+    "func": "try { msg.payload=global.get('banco').inserir(msg.dados); msg.statusCode=201; } catch(e) { const r = global.get('regras').respostaErro(e); msg.statusCode=r.status; msg.payload=r.body; } return msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": []
+  },
+  {
+    "id": "c3",
+    "type": "comment",
+    "z": "impactodesk",
+    "name": "3. Painel e consulta ao histórico",
+    "x": 250,
+    "y": 440,
+    "wires": [],
+    "info": ""
+  },
+  {
+    "id": "list",
+    "type": "http in",
+    "z": "impactodesk",
+    "name": "GET /api/chamados",
+    "x": 140,
+    "y": 490,
+    "wires": [
+      [
+        "query"
+      ]
+    ],
+    "url": "/api/chamados",
+    "method": "get",
+    "upload": false,
+    "swaggerDoc": ""
+  },
+  {
+    "id": "query",
+    "type": "function",
+    "z": "impactodesk",
+    "name": "Consultar SQLite",
+    "x": 450,
+    "y": 490,
+    "wires": [
+      [
+        "response"
+      ]
+    ],
+    "func": "try { msg.payload=global.get('banco').listar(); } catch(e) { const r = global.get('regras').respostaErro(e); msg.statusCode=r.status; msg.payload=r.body; } return msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": []
+  },
+  {
+    "id": "history",
+    "type": "http in",
+    "z": "impactodesk",
+    "name": "GET histórico",
+    "x": 140,
+    "y": 550,
+    "wires": [
+      [
+        "historydb"
+      ]
+    ],
+    "url": "/api/chamados/:id/historico",
+    "method": "get",
+    "upload": false,
+    "swaggerDoc": ""
+  },
+  {
+    "id": "historydb",
+    "type": "function",
+    "z": "impactodesk",
+    "name": "Consultar histórico",
+    "x": 450,
+    "y": 550,
+    "wires": [
+      [
+        "response"
+      ]
+    ],
+    "func": "try { const id=global.get('regras').validarId(msg.req.params.id); msg.payload=global.get('banco').historico(id); } catch(e) { const r = global.get('regras').respostaErro(e); msg.statusCode=r.status; msg.payload=r.body; } return msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": []
+  },
+  {
+    "id": "c4",
+    "type": "comment",
+    "z": "impactodesk",
+    "name": "4. Atualização de status e trilha de eventos",
+    "x": 250,
+    "y": 630,
+    "wires": [],
+    "info": ""
+  },
+  {
+    "id": "update",
+    "type": "http in",
+    "z": "impactodesk",
+    "name": "PUT status",
+    "x": 140,
+    "y": 690,
+    "wires": [
+      [
+        "upvalidate"
+      ]
+    ],
+    "url": "/api/chamados/:id/status",
+    "method": "put",
+    "upload": false,
+    "swaggerDoc": ""
+  },
+  {
+    "id": "upvalidate",
+    "type": "function",
+    "z": "impactodesk",
+    "name": "Validar ID e status",
+    "x": 430,
+    "y": 690,
+    "wires": [
+      [
+        "updatedb"
+      ],
+      [
+        "response"
+      ]
+    ],
+    "func": "try { const r=global.get('regras'); msg.idChamado=r.validarId(msg.req.params.id); msg.novoStatus=r.validarStatus(msg.payload); return [msg,null]; } catch(e) { const r = global.get('regras').respostaErro(e); msg.statusCode=r.status; msg.payload=r.body; return [null,msg]; }",
+    "outputs": 2,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": []
+  },
+  {
+    "id": "updatedb",
+    "type": "function",
+    "z": "impactodesk",
+    "name": "Atualizar e gravar histórico",
+    "x": 780,
+    "y": 690,
+    "wires": [
+      [
+        "response"
+      ]
+    ],
+    "func": "try { msg.payload=global.get('banco').atualizar(msg.idChamado,msg.novoStatus); } catch(e) { const r = global.get('regras').respostaErro(e); msg.statusCode=r.status; msg.payload=r.body; } return msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": []
+  },
+  {
+    "id": "response",
+    "type": "function",
+    "z": "impactodesk",
+    "name": "Cabeçalhos e resposta",
+    "x": 1280,
+    "y": 470,
+    "wires": [
+      [
+        "out"
+      ]
+    ],
+    "func": "msg.headers={...msg.headers,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Content-Security-Policy':\"default-src 'self'; script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'\"}; if(!msg.headers['Content-Type']) msg.headers['Content-Type']='application/json; charset=utf-8'; return msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": []
+  },
+  {
+    "id": "out",
+    "type": "http response",
+    "z": "impactodesk",
+    "name": "HTTP resposta",
+    "x": 1510,
+    "y": 470,
+    "wires": [],
+    "statusCode": "",
+    "headers": {}
+  }
+]

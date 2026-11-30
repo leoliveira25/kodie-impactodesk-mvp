@@ -1,0 +1,9 @@
+node_modules/
+data/
+.config*
+*.backup
+.flows*.backup
+flows_cred.json
+.npmrc
+.env
+*.sqlite*

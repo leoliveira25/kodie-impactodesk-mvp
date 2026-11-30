@@ -1,0 +1,16 @@
+DESAFIO 3 — TECNOLOGIA PARA O IMPACTO SOCIAL
+Projeto: ImpactoDesk — Central de Chamados Sociais
+Integrante: Leonardo Ferreira de Oliveira (confirme o nome antes de enviar)
+Link do MVP: [cole aqui o endereço público real após a publicação]
+
+Problema identificado: solicitações de manutenção, TI e materiais em uma ONG fictícia são comunicadas informalmente, dificultando o registro, a priorização e o acompanhamento.
+
+Público afetado: colaboradores, voluntários, coordenação e equipes responsáveis da ONG Conexão Solidária, além dos beneficiários de suas atividades.
+
+Solução proposta: criação do ImpactoDesk, um MVP Low-Code que centraliza os chamados em um formulário e usa Node-RED para automatizar a validação, classificação e atribuição de prioridade, prazo e equipe, com armazenamento em SQLite.
+
+Principais funcionalidades: cadastro de chamados, geração de protocolo, classificação automática, painel com indicadores, pesquisa e filtros, atualização de status e histórico de alterações.
+
+Resultado esperado: reduzir a perda de informações e o retrabalho, melhorar a organização e a transparência e apoiar a continuidade das atividades sociais.
+
+Observação: projeto acadêmico baseado em uma situação fictícia, com dados demonstrativos. Os resultados são esperados, não medidos.

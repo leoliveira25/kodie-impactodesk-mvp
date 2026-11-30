@@ -1,0 +1,12 @@
+'use strict';
+// Alternativa local sem dependências externas. O modo principal é Node-RED.
+const http=require('node:http'),fs=require('node:fs'),path=require('node:path');
+const regras=require('./lib/regras.cjs');const {abrirBanco}=require('./lib/banco.cjs');
+function criarServidor(banco=abrirBanco()){
+ const arquivos={'/':['index.html','text/html; charset=utf-8'],'/app.css':['app.css','text/css; charset=utf-8'],'/app.js':['app.js','application/javascript; charset=utf-8']};
+ function resposta(res,status,body,tipo='application/json; charset=utf-8'){res.writeHead(status,{'Content-Type':tipo,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"});res.end(tipo.startsWith('application/json')?JSON.stringify(body):body);}
+ async function body(req){let chunks=[],size=0;for await(const c of req){size+=c.length;if(size>16384)throw new regras.Erro(413,'Cadastro muito grande.');chunks.push(c);}try{return JSON.parse(Buffer.concat(chunks).toString('utf8'));}catch{throw new regras.Erro(400,'JSON inválido.');}}
+ return http.createServer(async(req,res)=>{try{const url=new URL(req.url,'http://localhost').pathname;const m=req.method;if(m==='GET'&&arquivos[url]){const [f,t]=arquivos[url];return resposta(res,200,fs.readFileSync(path.join(__dirname,'public',f)),t);}if(m==='GET'&&url==='/api/chamados')return resposta(res,200,banco.listar());if(m==='POST'&&url==='/api/chamados')return resposta(res,201,banco.inserir(regras.classificar(regras.validarCadastro(await body(req)))));const match=url.match(/^\/api\/chamados\/([^/]+)\/(historico|status)$/);if(match){const id=regras.validarId(match[1]);if(m==='GET'&&match[2]==='historico')return resposta(res,200,banco.historico(id));if(m==='PUT'&&match[2]==='status')return resposta(res,200,banco.atualizar(id,regras.validarStatus(await body(req))));}return resposta(res,404,{erro:'Rota não encontrada.'});}catch(e){const r=regras.respostaErro(e);resposta(res,r.status,r.body);}});
+}
+if(require.main===module){const banco=abrirBanco();const servidor=criarServidor(banco);const porta=Number(process.env.PORT||1880);servidor.listen(porta,'127.0.0.1',()=>console.log('ImpactoDesk (modo local de teste): http://127.0.0.1:'+porta+'/'));process.on('SIGINT',()=>servidor.close(()=>{banco.close();process.exit(0);}));}
+module.exports={criarServidor};
